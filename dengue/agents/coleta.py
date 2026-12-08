@@ -19,10 +19,8 @@ from ..perguntas import PERGUNTA_POR_ID, PERGUNTAS, Pergunta, descrever_campo, t
 from ..schemas import ColetaEstado, DadosPaciente, Mensagem, Resposta
 
 SAUDACAO = (
-    "Olá! Sou um assistente de **protótipo acadêmico** que ajuda a organizar as informações de "
-    "quem suspeita de dengue. Não faço diagnóstico nem substituo uma consulta médica. "
-    "Vou fazer algumas perguntas rápidas — responda do seu jeito. "
-    "Por favor, **não informe nome, CPF ou endereço**."
+    "Vamos começar. Responda do seu jeito; se não souber, pode dizer **não sei**. "
+    "Por favor, **não informe nome, CPF ou endereço**. Esta conversa não substitui atendimento médico."
 )
 
 FIM = (
@@ -64,7 +62,7 @@ class AgenteColeta:
     def iniciar(self, estado: ColetaEstado) -> str:
         pergunta = self._proxima(estado)
         estado.atual = pergunta.id
-        msg = f"{SAUDACAO}\n\n**{pergunta.secao.capitalize()}**\n\n{pergunta.texto}"
+        msg = f"{SAUDACAO}\n\n{pergunta.texto}"
         estado.mensagens.append(Mensagem(role="assistant", content=msg))
         return msg
 
