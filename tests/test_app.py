@@ -22,6 +22,7 @@ def _app(monkeypatch, paciente):
 
 def test_conversa_completa_mostra_resultado_e_relatorio(monkeypatch):
     at = _app(monkeypatch, BASE)
+    next(b for b in at.button if b.label == "Começar avaliação").click().run()
     assert not at.exception and "Qual é a sua idade" in at.chat_message[0].markdown[0].value
     for _ in range(40):
         if at.session_state["estado"].concluida:
@@ -30,16 +31,33 @@ def test_conversa_completa_mostra_resultado_e_relatorio(monkeypatch):
         assert not at.exception
     assert at.session_state["estado"].concluida
     at.run()
-    assert any("Avaliação automatizada experimental: Grupo B" in s.value for s in at.subheader)
-    assert len(at.tabs) == 3
+    assert at.session_state["etapa"] == "revisao"
+    next(b for b in at.button if b.label == "Confirmar e ver resultado").click().run()
+    assert at.session_state["etapa"] == "resultado"
+    assert len(at.tabs) == 2
 
 
 def test_sinal_de_alerta_mostra_banner_de_emergencia(monkeypatch):
     at = _app(monkeypatch, {**BASE, "sinais_alerta.dificuldade_respirar": "sim"})
+    next(b for b in at.button if b.label == "Começar avaliação").click().run()
     for _ in range(40):
         if at.session_state["estado"].concluida:
             break
         at.chat_input[0].set_value("ok").run()
     at.run()
-    assert any("Fluxo interrompido" in e.value for e in at.error)
-    assert any("192" in m.markdown[0].value for m in at.chat_message)
+    assert any("Procure atendimento" in e.value for e in at.error)
+    assert any("192" in m.value for m in at.markdown)
+
+
+def test_alerta_corrigido_na_revisao_interrompe_fluxo(monkeypatch):
+    at = _app(monkeypatch, BASE)
+    next(b for b in at.button if b.label == "Começar avaliação").click().run()
+    for _ in range(40):
+        if at.session_state["estado"].concluida:
+            break
+        at.chat_input[0].set_value("ok").run()
+    alerta = next(s for s in at.selectbox if s.key == "rev_sinais_alerta.dificuldade_respirar")
+    alerta.set_value("sim")
+    next(b for b in at.button if b.label == "Confirmar e ver resultado").click().run()
+    assert at.session_state["resultado"].interrompido
+    assert any("Procure atendimento" in e.value for e in at.error)

@@ -39,7 +39,7 @@ A apresentação atualizada está em `apresentacao/sistema_dengue_atualizado.ppt
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env                                   # preencha OPENAI_API_KEY
-pytest                                                 # 35 testes, sem rede
+pytest                                                 # testes automatizados, sem rede
 
 # (1) RAG: coloque PDFs oficiais em data/docs/ (ex.: "Dengue: diagnóstico e manejo clínico", Min. Saúde)
 python -m dengue.rag.ingest --local                    # sem Supabase; sem --local usa o Supabase do .env
