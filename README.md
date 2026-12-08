@@ -1,5 +1,7 @@
 # Sistema multiagente de IA para avaliação inicial de casos suspeitos de dengue
 
+**Publicação:** consulte [`DEPLOY.md`](DEPLOY.md). Este aplicativo Streamlit não é um entrypoint de função Python da Vercel.
+
 Protótipo **acadêmico e experimental**: não substitui consulta médica, não diagnostica e não toma decisões clínicas.
 
 ```
